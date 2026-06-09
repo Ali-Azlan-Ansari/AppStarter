@@ -1,4 +1,4 @@
-package com.example.AppStarter.Components;
+package com.example.AppStarter.components;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

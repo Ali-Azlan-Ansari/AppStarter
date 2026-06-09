@@ -1,6 +1,6 @@
-package com.example.AppStarter.Repo;
+package com.example.AppStarter.repo;
 
-import com.example.AppStarter.Entity.User;
+import com.example.AppStarter.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -10,6 +10,6 @@ import java.util.Optional;
 public interface UserRepo extends JpaRepository<User,Integer> {
 
     Optional<User> findByEmailId(String emailId);
-
+    boolean existsByEmailId(String emailId);
 
 }

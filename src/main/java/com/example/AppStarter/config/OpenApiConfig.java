@@ -1,6 +1,5 @@
-package com.example.AppStarter.Config;
+package com.example.AppStarter.config;
 
-import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
@@ -8,11 +7,6 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
-
-
-import java.util.Arrays;
-import java.util.List;
 
 @Configuration
 public class OpenApiConfig {
@@ -34,4 +28,5 @@ public class OpenApiConfig {
                                         .scheme("bearer")
                                         .bearerFormat("JWT")));
     }
+//  url: http://localhost:8080/swagger-ui/index.html
 }

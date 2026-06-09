@@ -1,4 +1,4 @@
-package com.example.AppStarter.Entity;
+package com.example.AppStarter.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Integer Id;
+    private Integer id;
     private String firstName;
     private String lastName;
     @Column(unique = true)
@@ -26,7 +26,6 @@ public class User implements UserDetails {
     @Column(unique = true)
     private String mobileNo;
     private String password;
-    @Getter(value = AccessLevel.NONE)
     private Boolean isEnabled;
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -69,6 +68,6 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return this.isEnabled != null && this.isEnabled;
     }
 }
