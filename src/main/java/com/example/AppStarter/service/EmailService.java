@@ -1,5 +1,6 @@
-package com.example.AppStarter.Service;
+package com.example.AppStarter.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.mail.*;
@@ -9,25 +10,38 @@ import java.util.Properties;
 
 @Service
 public class EmailService {
-    public boolean sendEmail(String subject,String message,String to,String from){
 
-        String host="smtp.gmail.com";
+    @Value("${app.email.host}")
+    private String host;
+
+    @Value("${app.email.port}")
+    private String port;
+
+    @Value("${app.email.username}")
+    private String username;
+
+    @Value("${app.email.password}")
+    private String password;
+
+    public boolean sendEmail(String subject,String message,String to){
+
+
         Properties properties=System.getProperties();
-        properties.put("mail.smtp.host",host);
-        properties.put("mail.smtp.port","465");
+        properties.put("mail.smtp.host",this.host);
+        properties.put("mail.smtp.port",this.port);
         properties.put("mail.smtp.ssl.enable","true");
         properties.put("mail.smtp.auth","true");
 
         Session session=Session.getInstance(properties, new Authenticator() {
             @Override
             protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(from,"wkxc zirv nfdq oexw");
+                return new PasswordAuthentication(username,password);
             }
         });
 
         MimeMessage m=new MimeMessage(session);
         try {
-          m.setFrom(from);
+          m.setFrom(new InternetAddress(username));
           m.addRecipient(Message.RecipientType.TO,new InternetAddress(to));
           m.setSubject(subject);
           m.setContent(message,"text/html");

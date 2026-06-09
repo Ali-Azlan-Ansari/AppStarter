@@ -1,11 +1,11 @@
-package com.example.AppStarter.Controller;
+package com.example.AppStarter.controller;
 
-import com.example.AppStarter.Components.JwtHelper;
-import com.example.AppStarter.DTO.JwtRequest;
-import com.example.AppStarter.DTO.JwtResponse;
-import com.example.AppStarter.Entity.User;
-import com.example.AppStarter.Service.EmailService;
-import com.example.AppStarter.Service.UserService;
+import com.example.AppStarter.components.JwtHelper;
+import com.example.AppStarter.dto.JwtRequest;
+import com.example.AppStarter.dto.JwtResponse;
+import com.example.AppStarter.entity.User;
+import com.example.AppStarter.service.EmailService;
+import com.example.AppStarter.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,11 +17,9 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Optional;
-import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
 
 @RestController
@@ -90,7 +88,7 @@ public class LoginController {
                 + "  </div>"
                 + "</div>";
 
-        boolean emailSent = emailService.sendEmail("OTP from Starter App", message, email, "lionogamerz2004@gmail.com");
+        boolean emailSent = emailService.sendEmail("OTP from Starter App", message, email);
 
         if (emailSent) {
             session.setAttribute("otp", otp);

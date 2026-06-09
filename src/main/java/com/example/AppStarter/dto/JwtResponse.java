@@ -1,4 +1,4 @@
-package com.example.AppStarter.DTO;
+package com.example.AppStarter.dto;
 
 import lombok.Builder;
 import lombok.Data;

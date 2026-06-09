@@ -1,7 +1,7 @@
-package com.example.AppStarter.Config;
+package com.example.AppStarter.config;
 
-import com.example.AppStarter.Components.JwtAuthenticationEntryPoint;
-import com.example.AppStarter.Components.JwtAuthenticationFilter;
+import com.example.AppStarter.components.JwtAuthenticationEntryPoint;
+import com.example.AppStarter.components.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,6 +33,7 @@ public class SecurityConfig {
                                 "/auth/verify-otp",
                                 "/api/user",
                                 "/auth/change-password",
+                                "/api/user-customer",
                                 "/v3/api-docs/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html").permitAll()
