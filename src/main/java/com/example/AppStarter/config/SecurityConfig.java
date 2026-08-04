@@ -2,6 +2,7 @@ package com.example.AppStarter.config;
 
 import com.example.AppStarter.components.JwtAuthenticationEntryPoint;
 import com.example.AppStarter.components.JwtAuthenticationFilter;
+import com.example.AppStarter.components.RateLimitFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +17,8 @@ public class SecurityConfig {
 
     @Autowired
     private JwtAuthenticationEntryPoint point;
+    @Autowired
+    private RateLimitFilter rateLimitFilter;
     @Bean
     public JwtAuthenticationFilter jwtAuthenticationFilter() {
         return new JwtAuthenticationFilter();
@@ -40,7 +43,8 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(point))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-        http.addFilterBefore(jwtAuthenticationFilter(), UsernamePasswordAuthenticationFilter.class);
+                http.addFilterBefore(rateLimitFilter, UsernamePasswordAuthenticationFilter.class);
+                http.addFilterAfter(jwtAuthenticationFilter(), rateLimitFilter.getClass());
         return http.build();
     }
 

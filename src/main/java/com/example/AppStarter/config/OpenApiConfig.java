@@ -28,5 +28,4 @@ public class OpenApiConfig {
                                         .scheme("bearer")
                                         .bearerFormat("JWT")));
     }
-//  url: http://localhost:8080/swagger-ui/index.html
 }

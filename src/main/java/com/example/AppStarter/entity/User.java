@@ -21,11 +21,13 @@ public class User implements UserDetails {
     private Integer id;
     private String firstName;
     private String lastName;
-    @Column(unique = true)
+    @Column(unique = true, nullable = false)
     private String emailId;
     @Column(unique = true)
     private String mobileNo;
+    @Column(nullable = false)
     private String password;
+    @Column(nullable = false)
     private Boolean isEnabled;
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -40,9 +42,21 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return roles.stream()
-                .map(role -> new SimpleGrantedAuthority(role.getRole()))
-                .collect(Collectors.toList());
+
+        Set<GrantedAuthority> authorities = new HashSet<>();
+
+        for (Role role : roles) {
+
+            authorities.add(new SimpleGrantedAuthority(role.getRole()));
+
+            for (Permission permission : role.getPermissions()) {
+                authorities.add(
+                        new SimpleGrantedAuthority(permission.getPermission())
+                );
+            }
+        }
+
+        return authorities;
     }
 
     @Override

@@ -20,16 +20,16 @@ public class UserController {
 
     @PostMapping("/user-customer")
     public ResponseEntity<ResponceUser> registerCustomer (@RequestBody RequestUser user){
-        return ResponseEntity.ok(userService.registerUser(user, Roles.CUSTOMER.name()));
+        return ResponseEntity.ok(userService.registerUser(user, Roles.ROLE_CUSTOMER.name()));
     }
     @PostMapping("/user-admin")
-    @PreAuthorize("hasAuthority('SUPER_ADMIN')")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ResponseEntity<ResponceUser> registerAdmin (@RequestBody RequestUser user){
-        return ResponseEntity.ok(userService.registerUser(user, Roles.ADMIN.name()));
+        return ResponseEntity.ok(userService.registerUser(user, Roles.ROLE_ADMIN.name()));
     }
 
     @GetMapping("/users")
-    @PreAuthorize("hasAnyAuthority('SUPER_ADMIN','ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN')")
     public ResponseEntity<List<ResponceUser>> getAllUser(){
         return  ResponseEntity.ok(userService.AllUsers());
     }
