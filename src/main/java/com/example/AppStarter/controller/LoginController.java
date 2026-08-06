@@ -40,9 +40,6 @@ public class LoginController {
     @Autowired
     private JwtHelper helper;
 
-    private Logger logger = LoggerFactory.getLogger(LoginController.class);
-
-
     @PostMapping("/login")
     public ResponseEntity<JwtResponse> login(@RequestBody JwtRequest request) {
 
@@ -61,11 +58,7 @@ public class LoginController {
     @PostMapping("/generate-otp")
     public ResponseEntity<String> generateOTP(@RequestParam String email,HttpSession session){
 
-        Optional<User> user = userService.findUserByEmail(email);
-
-        if (user.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User is not registered");
-        }
+        userService.findUserByEmail(email);
 
         int otp = ThreadLocalRandom.current().nextInt(100000, 1000000);
 
@@ -88,17 +81,14 @@ public class LoginController {
                 + "  </div>"
                 + "</div>";
 
-        boolean emailSent = emailService.sendEmail("OTP from Starter App", message, email);
+        emailService.sendEmail("OTP from Starter App", message, email);
 
-        if (emailSent) {
-            session.setAttribute("otp", otp);
-            session.setAttribute("otpCreatedTime", System.currentTimeMillis());
-            session.setAttribute("email", email);
-            session.removeAttribute("otpVerified"); // reset old verification
-            return ResponseEntity.ok("OTP sent successfully, please verify.");
-        } else {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to send OTP. Please check your email.");
-        }
+        session.setAttribute("otp", otp);
+        session.setAttribute("otpCreatedTime", System.currentTimeMillis());
+        session.setAttribute("email", email);
+        session.removeAttribute("otpVerified");
+
+        return ResponseEntity.ok("OTP sent successfully, please verify.");
     }
 
     @PostMapping("/verify-otp")
