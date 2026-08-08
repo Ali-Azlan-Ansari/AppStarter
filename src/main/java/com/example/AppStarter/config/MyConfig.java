@@ -1,7 +1,6 @@
 package com.example.AppStarter.config;
 
 import com.example.AppStarter.service.CustomUserDetailsService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -13,10 +12,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 
 @Configuration
-class MyConfig {
+public class MyConfig {
 
-    @Autowired
-    private CustomUserDetailsService customUserDetailsService;
+    private final CustomUserDetailsService customUserDetailsService;
+
+    public MyConfig(CustomUserDetailsService customUserDetailsService) {
+        this.customUserDetailsService = customUserDetailsService;
+    }
 
 
     @Bean

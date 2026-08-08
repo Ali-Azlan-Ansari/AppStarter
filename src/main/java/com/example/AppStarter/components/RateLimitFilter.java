@@ -1,6 +1,5 @@
 package com.example.AppStarter.components;
 
-import com.example.AppStarter.config.RateLimitProperties;
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.BucketConfiguration;
@@ -14,7 +13,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.annotation.Order;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -56,7 +54,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         try {
             String key = "rl:" + resolveClientKey(req);
-            log.info(">>> [RL] key={}", key);
+            log.debug(">>> [RL] key={}", key);
 
             Supplier<BucketConfiguration> cfg = () ->
                     BucketConfiguration.builder()
@@ -68,16 +66,16 @@ public class RateLimitFilter extends OncePerRequestFilter {
                                                     properties.getRefillSeconds()))))
                             .build();
 
-            log.info(">>> [RL] capacity={} refillTokens={} refillSeconds={}",
+            log.debug(">>> [RL] capacity={} refillTokens={} refillSeconds={}",
                     properties.getCapacity(),
                     properties.getRefillTokens(),
                     properties.getRefillSeconds());
 
             Bucket bucket = proxyManager.builder().build(key, cfg);
-            log.info(">>> [RL] bucket class={}", bucket.getClass().getName());
+            log.debug(">>> [RL] bucket class={}", bucket.getClass().getName());
 
             ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);
-            log.info(">>> [RL] consumed={} remaining={} nanosToWait={}",
+            log.debug(">>> [RL] consumed={} remaining={} nanosToWait={}",
                     probe.isConsumed(),
                     probe.getRemainingTokens(),
                     probe.getNanosToWaitForRefill());
@@ -104,8 +102,10 @@ public class RateLimitFilter extends OncePerRequestFilter {
             res.getWriter().write(String.format(
                     "{\"error\":\"rate_limit_exceeded\",\"retryAfterSeconds\":%d}", retry));
         } catch (Exception ex) {
-            log.error(">>> [RL] EXCEPTION — failing open: {}", ex.getMessage(), ex);
-            chain.doFilter(req, res);
+            log.error(">>> [RL] EXCEPTION — failing closed: {}", ex.getMessage(), ex);
+            res.setStatus(503);
+            res.setContentType("application/json");
+            res.getWriter().write("{\"error\":\"service_unavailable\",\"message\":\"Rate limiting service temporarily unavailable\"}");
         }
     }
 
@@ -113,19 +113,6 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String apiKey = req.getHeader("X-API-Key");
         if (apiKey != null && !apiKey.isBlank())
             return "key:" + apiKey;
-        return "ip:" + extractRealIp(req);
-    }
-
-    private String extractRealIp(HttpServletRequest req) {
-        for (String h : new String[]{
-                "X-Forwarded-For", "X-Real-IP", "CF-Connecting-IP"}) {
-            String v = req.getHeader(h);
-            if (v != null && !v.isBlank())
-                return v.split(",")[0].trim();
-        }
-        String ip = req.getRemoteAddr();
-        // Normalize IPv6 loopback — fixes local dev issues
-        return ("::1".equals(ip) || "0:0:0:0:0:0:0:1".equals(ip))
-                ? "127.0.0.1" : ip;
+        return "ip:" + req.getRemoteAddr();
     }
 }
